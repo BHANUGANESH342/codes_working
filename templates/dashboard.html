@@ -1,0 +1,102 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="page-title mb-4"><i class="fas fa-tachometer-alt"></i> System Dashboard</h1>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Registrations</h5>
+                <div class="stat-value">{{ stats.total_registrations }}</div>
+                <p class="card-text text-muted">Overall number of registrations.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Unique Individuals</h5>
+                <div class="stat-value">{{ stats.unique_aadhars }}</div>
+                <p class="card-text text-muted">Number of unique Aadhar numbers registered.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Validations</h5>
+                <div class="stat-value">{{ stats.total_validations }}</div>
+                <p class="card-text text-muted">Number of successful validations performed.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">SSD Registrations</h5>
+                <div class="stat-value">{{ stats.ssd_registrations }}</div>
+                <p class="card-text text-muted">Number of Special Seva Devotee (SSD) tickets issued.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">SD Registrations</h5>
+                <div class="stat-value">{{ stats.sd_registrations }}</div>
+                <p class="card-text text-muted">Number of Special Devotee (SD) tickets issued.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Avg. Darasana Wait</h5>
+                <div class="stat-value">{{ stats.average_darasana_wait }}</div>
+                <p class="card-text text-muted">Average time from registration to scheduled Darasana (HH:MM:SS).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+{% if stats.recent_registrations %}
+<h2 class="mb-3">Recent Registrations</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Aadhar</th>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Darasana Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in stats.recent_registrations %}
+            <tr>
+                <td>{{ reg.Aadhar }}</td>
+                <td>{{ reg.Name }}</td>
+                <td>{{ reg.Date }}</td>
+                <td>{{ reg.Time }}</td>
+                <td>{{ reg['Darasana Time'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>No recent registration data available.</p>
+{% endif %}
+
+<a href="{{ url_for('index') }}" class="btn btn-primary mt-3"><i class="fas fa-arrow-left"></i> Back to Home</a>
+{% endblock %}

@@ -1,0 +1,152 @@
+<!-- templates/validate_aadhar.html -->
+{% extends "base.html" %}
+
+{% block content %}<h1 class="page-title mb-4">Validate by Aadhar Number</h1>
+<form method="post" enctype="multipart/form-data" id="validation-form" class="text-white">
+
+    <div class="mb-3">
+        <label for="aadhar" class="form-label">4-Digit Aadhar Number</label>
+        <input type="text" class="form-control" id="aadhar" name="aadhar" maxlength="4" value="{{ request.args.get('aadhar', '') }}" required>
+        <div class="form-text">Enter exactly 4 digits.</div>
+    </div>
+
+    <div class="mb-3">
+        <label for="ticket_type" class="form-label">Ticket Type (if known)</label>
+        <select class="form-select" id="ticket_type" name="ticket_type">
+            <option value="SSD" {% if request.args.get('ticket_type', 'SSD') == 'SSD' %}selected{% endif %}>SSD</option>
+            <option value="SD" {% if request.args.get('ticket_type') == 'SD' %}selected{% endif %}>SD</option>
+        </select>
+    </div>
+
+    <!-- Validation Image Capture using Webcam -->
+    <div class="mb-3">
+        <label class="form-label">Capture Validation Image (Your Face)</label>
+        <div class="webcam-container mb-3 border rounded p-2">
+            <video id="video-validate" width="100%" height="auto" autoplay playsinline style="max-height: 300px;"></video>
+            <canvas id="canvas-validate" style="display:none;"></canvas>
+            <div class="mt-2 d-grid gap-2 d-md-flex justify-content-center">
+                <button type="button" class="btn btn-primary start-webcam flex-fill" data-webcam-id="validate">Start Camera</button>
+                <button type="button" class="btn btn-success capture-frame flex-fill" data-webcam-id="validate" style="display:none;">Capture for Validation</button>
+                <button type="button" class="btn btn-secondary stop-webcam flex-fill" data-webcam-id="validate" style="display:none;">Stop Camera</button>
+            </div>
+            <input type="hidden" id="captured-image-data-validate" name="captured_validate_data_url" value="">
+            <div id="preview-validate" class="mt-2 text-center" style="display:none;">
+                <p class="mb-1">Captured Validation Image:</p>
+                <img id="preview-img-validate" src="" alt="Captured Validation Image" class="img-thumbnail" style="max-width: 100%; height: auto;">
+            </div>
+        </div>
+        <div class="form-text">Click 'Start Camera', then 'Capture for Validation'.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Validate</button>
+    <a href="{{ url_for('validation') }}" class="btn btn-secondary ms-2">Back</a>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let stream = null;
+    const videoElements = {};
+    const canvasElements = {};
+
+    async function startWebcam(webcamId) {
+        const video = document.getElementById(`video-${webcamId}`);
+        const startBtn = document.querySelector(`.start-webcam[data-webcam-id="${webcamId}"]`);
+        const captureBtn = document.querySelector(`.capture-frame[data-webcam-id="${webcamId}"]`);
+        const stopBtn = document.querySelector(`.stop-webcam[data-webcam-id="${webcamId}"]`);
+
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } });
+            video.srcObject = stream;
+            videoElements[webcamId] = video;
+            canvasElements[webcamId] = document.getElementById(`canvas-${webcamId}`);
+
+            startBtn.style.display = 'none';
+            captureBtn.style.display = 'block';
+            stopBtn.style.display = 'block';
+        } catch (err) {
+            console.error("Error accessing webcam: ", err);
+            alert("Could not access the webcam. Please check permissions or use a different browser.");
+        }
+    }
+
+    function captureFrame(webcamId) {
+        const video = videoElements[webcamId];
+        const canvas = canvasElements[webcamId];
+        const ctx = canvas.getContext('2d');
+        const previewImg = document.getElementById(`preview-img-${webcamId}`);
+        const previewDiv = document.getElementById(`preview-${webcamId}`);
+        const hiddenInput = document.getElementById(`captured-image-data-${webcamId}`);
+
+        if (video && canvas) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+            previewImg.src = dataUrl;
+            previewDiv.style.display = 'block';
+            hiddenInput.value = dataUrl;
+
+            console.log(`Frame captured for ${webcamId}`);
+        } else {
+             alert("Camera not started or capture failed.");
+        }
+    }
+
+    function stopWebcam(webcamId) {
+        const video = videoElements[webcamId];
+        const startBtn = document.querySelector(`.start-webcam[data-webcam-id="${webcamId}"]`);
+        const captureBtn = document.querySelector(`.capture-frame[data-webcam-id="${webcamId}"]`);
+        const stopBtn = document.querySelector(`.stop-webcam[data-webcam-id="${webcamId}"]`);
+
+        if (stream) {
+            const tracks = stream.getTracks();
+            tracks.forEach(track => track.stop());
+            stream = null;
+        }
+
+        if (video) {
+            video.srcObject = null;
+        }
+
+        startBtn.style.display = 'block';
+        captureBtn.style.display = 'none';
+        stopBtn.style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', (event) => {
+        document.querySelectorAll('.start-webcam').forEach(button => {
+            button.addEventListener('click', () => {
+                const webcamId = button.getAttribute('data-webcam-id');
+                startWebcam(webcamId);
+            });
+        });
+
+        document.querySelectorAll('.capture-frame').forEach(button => {
+            button.addEventListener('click', () => {
+                const webcamId = button.getAttribute('data-webcam-id');
+                captureFrame(webcamId);
+            });
+        });
+
+        document.querySelectorAll('.stop-webcam').forEach(button => {
+            button.addEventListener('click', () => {
+                const webcamId = button.getAttribute('data-webcam-id');
+                stopWebcam(webcamId);
+            });
+        });
+
+         document.getElementById('validation-form').addEventListener('submit', function(e) {
+             const validateDataUrl = document.getElementById('captured-image-data-validate').value;
+             if (!validateDataUrl) {
+                 e.preventDefault();
+                 alert('Please capture a validation image before submitting.');
+                 return false;
+             }
+         });
+    });
+</script>
+{% endblock %}

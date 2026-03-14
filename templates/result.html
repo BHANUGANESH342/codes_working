@@ -1,0 +1,14 @@
+<!-- templates/result.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="page-title mb-4">{{ title }}</h1>
+    <div class="alert alert-{{ 'success' if success else 'danger' }}" role="alert">
+        {{ message }}
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+<!-- templates/validate_qr.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="page-title mb-4 text-white">Validate by QR Code</h1>
+
+<!-- QR Code Real-Time Scanner using Webcam -->
+<div class="mb-4 text-white">
+    <label class="form-label">Scan QR Code via Camera</label>
+    <div class="webcam-container mb-3 border rounded p-2 text-center">
+        <video id="video-qr" width="100%" height="auto" autoplay playsinline style="max-height: 300px; display:none;"></video>
+        <canvas id="canvas-qr" style="display:none;"></canvas>
+        <div id="scanner-status" class="mt-2">Click 'Start Camera' to begin scanning</div>
+        <div class="mt-2 d-grid gap-2 d-md-flex justify-content-center">
+            <button type="button" class="btn btn-primary start-webcam flex-fill" data-webcam-id="qr">Start Camera</button>
+            <button type="button" class="btn btn-secondary stop-webcam flex-fill" data-webcam-id="qr" style="display:none;">Stop Camera</button>
+        </div>
+        <form id="qr-auto-submit-form" method="post" style="display:none;" class="text-white">
+            <input type="hidden" name="captured_qr_data_url" id="qr-data-hidden-input">
+        </form>
+    </div>
+    <div class="form-text">Point your camera at a QR code. It will scan automatically.</div>
+</div>
+
+<!-- File Upload (Optional) -->
+<div class="mb-4 text-white">
+    <label for="qr_image" class="form-label">Or Upload QR Code Image</label>
+    <form method="post" enctype="multipart/form-data" class="text-white">
+        <input class="form-control" type="file" id="qr_image" name="qr_image" accept=".png,.jpg,.jpeg">
+        <div class="mt-2">
+            <button type="submit" class="btn btn-primary">Validate QR (Upload)</button>
+        </div>
+    </form>
+</div>
+
+<a href="{{ url_for('validation') }}" class="btn btn-secondary">Back</a>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+    let stream = null;
+    const videoElements = {};
+    const canvasElements = {};
+
+    async function startWebcam(webcamId) {
+        const video = document.getElementById(`video-${webcamId}`);
+        const startBtn = document.querySelector(`.start-webcam[data-webcam-id="${webcamId}"]`);
+        const stopBtn = document.querySelector(`.stop-webcam[data-webcam-id="${webcamId}"]`);
+        const statusDiv = document.getElementById('scanner-status');
+
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+            });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            videoElements[webcamId] = video;
+            canvasElements[webcamId] = document.getElementById(`canvas-${webcamId}`);
+
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'block';
+            statusDiv.innerText = "Scanning... Point camera at QR code";
+
+            scanQRCode(webcamId); // Start scanning loop
+        } catch (err) {
+            console.error("Error accessing webcam: ", err);
+            alert("Could not access the webcam. Please check permissions.");
+            statusDiv.innerText = "Camera access denied or unavailable.";
+        }
+    }
+
+    function scanQRCode(webcamId) {
+        const video = videoElements[webcamId];
+        const canvas = canvasElements[webcamId];
+        const ctx = canvas.getContext('2d');
+        const statusDiv = document.getElementById('scanner-status');
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+            });
+
+            if (code) {
+                statusDiv.innerHTML = `<span class="text-success">✅ QR Code Detected!</span>`;
+                submitQRCodeData(code.data);
+                stopWebcam(webcamId);
+                return;
+            }
+        }
+
+        if (stream) {
+            requestAnimationFrame(() => scanQRCode(webcamId));
+        }
+    }
+
+    function submitQRCodeData(data) {
+        const form = document.getElementById('qr-auto-submit-form');
+        const input = document.getElementById('qr-data-hidden-input');
+        input.value = data;
+        form.submit();
+    }
+
+    function stopWebcam(webcamId) {
+        const video = videoElements[webcamId];
+        const startBtn = document.querySelector(`.start-webcam[data-webcam-id="${webcamId}"]`);
+        const stopBtn = document.querySelector(`.stop-webcam[data-webcam-id="${webcamId}"]`);
+
+        if (stream) {
+            const tracks = stream.getTracks();
+            tracks.forEach(track => track.stop());
+            stream = null;
+        }
+
+        if (video) {
+            video.srcObject = null;
+            video.style.display = 'none';
+        }
+
+        startBtn.style.display = 'block';
+        stopBtn.style.display = 'none';
+        document.getElementById('scanner-status').innerText = "Camera stopped.";
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.start-webcam').forEach(button => {
+            button.addEventListener('click', () => {
+                const webcamId = button.getAttribute('data-webcam-id');
+                startWebcam(webcamId);
+            });
+        });
+
+        document.querySelectorAll('.stop-webcam').forEach(button => {
+            button.addEventListener('click', () => {
+                const webcamId = button.getAttribute('data-webcam-id');
+                stopWebcam(webcamId);
+            });
+        });
+    });
+</script>
+{% endblock %}

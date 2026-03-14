@@ -1,0 +1,13 @@
+<!-- templates/registration.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="page-title mb-4">Registration</h1>
+    <div class="d-grid gap-3 col-8 mx-auto">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('register_single') }}" role="button">Single Registration</a>
+        <a class="btn btn-success btn-lg" href="{{ url_for('register_multiple') }}" role="button">Multiple Registration</a>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-link mt-4">Back to Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tirumala Tirupati Devasthanam{% endblock %}</title>
+    <!-- Fixed CDN links (removed extra spaces) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"> <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"> <!-- Link to custom CSS -->
+    <style>
+        :root {
+            --ttd-primary: #7f8b00; /* Dark Red */
+            --ttd-secondary: #FFD700; /* Gold */
+            --ttd-accent: #FFFFFF; /* White */
+            --ttd-bg-overlay: rgba(255, 255, 255, 0.92); /* Semi-transparent white for content */
+        }
+        body {
+            /* Updated background image path to match your file location */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("{{ url_for('static', filename='images/img5.jpg') }}");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 70px; /* Adjust based on navbar height to prevent content hiding */
+        }
+        /* Navbar Styles - Made Transparent */
+        .navbar-custom {
+            background-color: transparent; /* Transparent navbar */
+            box-shadow: none; /* Remove shadow */
+            /* Optional: Add a subtle border for definition if needed */
+            /* border-bottom: 1px solid rgba(255, 255, 255, 0.2); */
+        }
+        .navbar-brand-custom {
+            font-weight: bold;
+            /* Kept white text, but ensure it's visible on the background */
+            color: var(--ttd-accent) !important;
+            font-size: 1.5rem;
+        }
+        .nav-link-custom {
+            /* Kept white text, but ensure it's visible on the background */
+            color: var(--ttd-accent) !important;
+            font-weight: 500;
+            transition: color 0.2s ease-in-out;
+        }
+        .nav-link-custom:hover, .nav-link-custom:focus {
+            color: var(--ttd-secondary) !important; /* Gold on hover/focus */
+        }
+        .ttd-logo {
+            height: 40px; /* Adjust logo size */
+            width: auto;
+            margin-right: 10px;
+        }
+        /* Main Content Area */
+        .bg-custom {
+            background-color:transparent !important;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .page-title {
+             color: var(--ttd-primary);
+             border-bottom: 2px solid var(--ttd-secondary);
+             padding-bottom: 10px;
+             margin-bottom: 25px;
+        }
+        /* Footer Styles - Made Transparent */
+        .footer {
+            position: relative;
+            width: 100%;
+            /* Made footer background transparent */
+            background-color: transparent;
+            /* Kept text color, but ensure it's readable */
+            color: var(--ttd-accent);
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+            font-size: 0.9rem;
+            /* Optional: Add a subtle border for definition if needed */
+            /* border-top: 1px solid rgba(255, 255, 255, 0.2); */
+        }
+        /* Button Styles (Kept TTD theme) */
+        .btn-primary {
+            background-color: var(--ttd-primary);
+            border-color: var(--ttd-primary);
+        }
+        .btn-primary:hover {
+            background-color: #6a0000;
+            border-color: #6a0000;
+        }
+        .btn-secondary {
+             background-color: var(--ttd-secondary);
+             border-color: var(--ttd-secondary);
+             color: #000 !important;
+        }
+        .btn-secondary:hover {
+             background-color: #e6c200;
+             border-color: #e6c200;
+        }
+        /* Webcam Container */
+        .webcam-container video {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            max-height: 350px;
+            width: 100%;
+            background-color: #000;
+        }
+        /* Card Styles */
+        .card {
+            border: 1px solid rgba(0,0,0,0.125);
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background-color: var(--ttd-primary);
+            color: var(--ttd-accent);
+            border-radius: 10px 10px 0 0 !important;
+        }
+        /* Alert Styles */
+        .alert {
+            border-radius: 8px;
+        }
+        /* Stat Card Specific Styles */
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-card .card-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--ttd-primary);
+        }
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--ttd-secondary);
+        }
+
+
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Fixed Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+      <div class="container-fluid">
+        <!-- Updated Logo Path -->
+        <a class="navbar-brand navbar-brand-custom" href="{{ url_for('index') }}">
+            <img src="{{ url_for('static', filename='images/image_vision_logo.jpeg') }}" alt="TTD Logo" class="ttd-logo">
+            TTD
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="{{ url_for('registration') }}"><i class="fas fa-user-plus"></i> Registration</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="{{ url_for('validation') }}"><i class="fas fa-check-circle"></i> Validation</a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link nav-link-custom" href="{{ url_for('dashboard') }}"><i class="fas fa-chart-bar"></i> Dashboard</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid flex-grow-1">
+        <div class="row justify-content-center">
+             <div class="col-lg-11 col-md-12">
+                <div class="bg-custom">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else 'warning' if category == 'warning' else 'success' if category == 'success' else 'info' }}" role="alert">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+        <div class="container">
+            <span>&copy; {{ current_year }} BHANU_GANESH.All Rights Reserved.</span>
+        </div>
+    </footer>
+
+    <!-- Fixed CDN link (removed extra space) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

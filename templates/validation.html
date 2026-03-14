@@ -1,0 +1,13 @@
+<!-- templates/validation.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="page-title mb-4">Validation</h1>
+    <div class="d-grid gap-3 col-8 mx-auto">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('validate_aadhar') }}" role="button">Validate by Aadhar</a>
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('validate_qr') }}" role="button">Validate by QR Code</a>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-link mt-4">Back to Home</a>
+</div>
+{% endblock %}

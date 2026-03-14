@@ -1,0 +1,16 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block title %}Welcome | Facial Recognition System{% endblock %}
+
+{% block content %}
+<div class="text-center bg-custom">
+    <h1 class="page-title mb-4">Tirumala Tirupati Devasthanam</h1>
+    <p class="lead mb-4" style="color: white;">Please select a module to proceed.</p>
+
+    <div class="d-grid gap-3 col-8 mx-auto">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('registration') }}" role="button">Registration</a>
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('validation') }}" role="button">Validation</a>
+    </div>
+</div>
+{% endblock %}

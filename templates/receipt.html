@@ -1,0 +1,63 @@
+<!-- templates/receipt.html -->
+{% extends "base.html" %}
+
+{% block title %}Registration Receipt{% endblock %}
+
+{% block content %}
+<h1 class="page-title mb-4">Registration Receipt</h1>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0 text-white">Registration Details</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="section-title">Personal Information</h6>
+                <p class="mb-1"><strong>Name:</strong> {{ name }}</p>
+                <p class="mb-1"><strong>Aadhar Number:</strong> {{ aadhar }}</p>
+                <p class="mb-1"><strong>Mobile Number:</strong> {{ mobile }}</p>
+                <p class="mb-1"><strong>Ticket Type:</strong> {{ ticket_type }}</p>
+                <p class="mb-1"><strong>Compartment Number:</strong> {{ compartment_number }}</p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="section-title">Appointment & History</h6>
+                <p class="mb-1"><strong>Darasana Time:</strong> {{ darasana_time }}</p>
+                <h6 class="mt-3 section-title">Registration History</h6>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Registered in past 24 hours
+                        <span class="badge bg-{% if past_24_hours %}success{% else %}secondary{% endif %} rounded-pill">
+                            {{ 'Yes' if past_24_hours else 'No' }}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Registered in past month
+                        <span class="badge bg-{% if past_month %}success{% else %}secondary{% endif %} rounded-pill">
+                            {{ 'Yes' if past_month else 'No' }}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Registered in past 3 months
+                        <span class="badge bg-{% if past_3_months %}success{% else %}secondary{% endif %} rounded-pill">
+                            {{ 'Yes' if past_3_months else 'No' }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if qr_code_path %}
+        <div class="mt-4 text-center">
+            <h6 class="section-title">Your QR Code</h6>
+            <img src="{{ url_for('serve_qr_code', filename=aadhar + '.png') }}" alt="QR Code" class="img-fluid border rounded" style="max-width: 250px;">
+            <div class="mt-2">
+                 <a href="{{ url_for('serve_qr_code', filename=aadhar + '.png') }}" download class="btn btn-outline-primary btn-sm">Download QR Code</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn btn-primary mt-4">Back to Home</a>
+{% endblock %}

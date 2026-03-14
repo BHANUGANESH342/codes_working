@@ -1,0 +1,150 @@
+/* static/css/style.css */
+:root {
+    --ttd-primary: #8B0000; /* Dark Red */
+    --ttd-secondary: #FFD700; /* Gold */
+    --ttd-accent: #FFFFFF; /* White */
+    /* Changed overlay to be fully transparent */
+    /* --ttd-bg-overlay: rgba(255, 255, 255, 0.92);  */
+}
+
+body {
+    /* Updated background image path to match the file location */
+    /* Ensure img5.jpg is located directly in the static folder */
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("../img5.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #333;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding-top: 70px; /* Adjust based on navbar height to prevent content hiding */
+}
+
+/* Navbar Styles */
+.navbar-custom {
+    background-color: transparent; /* Transparent navbar */
+    box-shadow: none; /* Remove shadow */
+}
+.navbar-brand-custom {
+    font-weight: bold;
+    color: var(--ttd-accent) !important; /* White text for navbar brand */
+    font-size: 1.5rem; /* Slightly smaller brand text */
+}
+.nav-link-custom {
+    color: var(--ttd-accent) !important;
+    font-weight: 500;
+    transition: color 0.2s ease-in-out;
+}
+.nav-link-custom:hover, .nav-link-custom:focus {
+    color: var(--ttd-secondary) !important; /* Gold on hover/focus */
+}
+.ttd-logo {
+    height: 40px; /* Adjust logo size */
+    width: auto;
+    margin-right: 10px;
+}
+
+/* Main Content Area - Made Transparent */
+.bg-custom {
+    /* Changed background-color to transparent */
+    background-color: transparent;
+    /* Removed box-shadow: 0 8px 16px rgba(0,0,0,0.15); */
+    /* Removed border: 1px solid rgba(0,0,0,0.05); */
+    border-radius: 15px; /* Keep rounded corners if desired */
+    padding: 30px;
+    margin-top: 20px;
+    margin-bottom: 30px;
+    /* Optional: Add a very subtle border or shadow if needed for definition */
+    /* border: 1px solid rgba(255, 255, 255, 0.1); */
+    /* box-shadow: 0 2px 5px rgba(0,0,0,0.1); */
+}
+
+.page-title {
+    color: var(--ttd-primary);
+    border-bottom: 2px solid var(--ttd-secondary);
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+}
+
+/* Footer Styles - Made Transparent */
+.footer {
+    position: relative; /* Changed from fixed for better layout flow */
+    width: 100%;
+    /* Changed background-color to transparent */
+    background-color: transparent;
+    /* Kept text color, but ensure it's readable on the background */
+    color: var(--ttd-accent);
+    text-align: center;
+    padding: 15px 0;
+    margin-top: auto; /* Push footer to bottom */
+    font-size: 0.9rem;
+    /* Optional: Add a subtle border for definition if needed */
+    /* border-top: 1px solid rgba(255, 255, 255, 0.2); */
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: var(--ttd-primary);
+    border-color: var(--ttd-primary);
+}
+.btn-primary:hover {
+    background-color: #6a0000; /* Darker red on hover */
+    border-color: #6a0000;
+}
+.btn-secondary {
+    background-color: var(--ttd-secondary); /* Gold secondary button */
+    border-color: var(--ttd-secondary);
+    color: #000 !important; /* Black text for contrast on gold */
+}
+.btn-secondary:hover {
+    background-color: #e6c200; /* Slightly darker gold */
+    border-color: #e6c200;
+}
+
+/* Webcam Container */
+.webcam-container video {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    max-height: 350px; /* Limit video height */
+    width: 100%;
+    background-color: #000; /* Black background for video */
+}
+
+/* Card Styles */
+.card {
+    border: 1px solid rgba(0,0,0,0.125);
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.card-header {
+    background-color: var(--ttd-primary);
+    color: var(--ttd-accent);
+    border-radius: 10px 10px 0 0 !important;
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: 8px;
+}
+
+/* Stat Card Specific Styles */
+.stat-card {
+    text-align: center;
+    padding: 20px;
+}
+.stat-card .card-title {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--ttd-primary);
+}
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--ttd-secondary);
+}
